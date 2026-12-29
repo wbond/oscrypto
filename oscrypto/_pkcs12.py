@@ -7,6 +7,7 @@ import math
 
 from ._asn1 import int_from_bytes, int_to_bytes
 from ._errors import pretty_message
+from ._int import fill_width
 from ._types import type_name, byte_cls, int_types
 
 
@@ -187,6 +188,8 @@ def pkcs12_kdf(hash_algorithm, password, salt, iterations, key_length, id_):
                 i_num2_l = len(i_num2)
                 if i_num2_l > v:
                     i_num2 = i_num2[i_num2_l - v:]
+                else:
+                    i_num2 = fill_width(i_num2, v)
 
                 i = i[0:start] + i_num2 + i[end:]
 

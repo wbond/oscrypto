@@ -4,7 +4,7 @@ from __future__ import unicode_literals, division, absolute_import, print_functi
 import unittest
 import sys
 
-from oscrypto import kdf, _pkcs5
+from oscrypto import kdf, _pkcs5, _pkcs12
 
 from ._unittest_compat import patch
 
@@ -52,5 +52,19 @@ class KDFTests(unittest.TestCase):
         key = kdf.pkcs12_kdf('sha1', b'sesame', b'\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF', 2048, 24, 1)
         self.assertEqual(
             b'\x7C\xD9\xFD\x3E\x2B\x3B\xE7\x69\x1A\x44\xE3\xBE\xF0\xF9\xEA\x0F\xB9\xB8\x97\xD4\xE3\x25\xD9\xD1',
+            key
+        )
+
+    def test_python_pkcs12_kdf(self):
+        key = _pkcs12.pkcs12_kdf('sha1', b'sesame', b'\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF', 2048, 24, 1)
+        self.assertEqual(
+            b'\x7C\xD9\xFD\x3E\x2B\x3B\xE7\x69\x1A\x44\xE3\xBE\xF0\xF9\xEA\x0F\xB9\xB8\x97\xD4\xE3\x25\xD9\xD1',
+            key
+        )
+
+        # With this salt, a block of I has a leading zero byte after step 6C
+        key = _pkcs12.pkcs12_kdf('sha1', b'sesame', b'\x00\x00\x00\x00\x00\x00\x01\x44', 2048, 24, 1)
+        self.assertEqual(
+            b'\x00\x3E\x84\x08\xE9\x2C\x52\x0E\xA6\x2A\xE0\xB9\x70\x63\xC3\xFB\x1E\x2B\x98\x33\x45\x0B\x12\x80',
             key
         )
